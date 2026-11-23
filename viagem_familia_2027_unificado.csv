@@ -58,5 +58,5 @@ Zilda;adulto;10;10;45;1100,00;F14;Triplo;Hotel Fortaleza;2700,00;2700,00;J13;Dup
 Jéssica;adulto;10;10;57;1100,00;F22;Triplo;Hotel Fortaleza;2700,00;2700,00;J24;Triplo;Hotel João Pessoa;;;Pessoa de referência para o pagamento da hospedagem de Jéssica, Lindemberg e Valentina.
 Lindemberg;adulto;10;10;58;1100,00;F22;Triplo;Hotel Fortaleza;0,00;0,00;J24;Triplo;Hotel João Pessoa;;;
 Valentina;crianca;10;10;22;1100,00;F22;Triplo;Hotel Fortaleza;0,00;0,00;J24;Triplo;Hotel João Pessoa;;;
-Ismael;adulto;10;10;33;1100,00;F23;Duplo;Hotel Fortaleza;820,00;820,00;;;;;;
-Cíntia;adulto;10;10;34;1100,00;F23;Duplo;Hotel Fortaleza;0,00;0,00;;;;;;
+Ismael;adulto;10;10;33;1100,00;F23;Duplo;Hotel Fortaleza;820,00;820,00;J25;Duplo;Hotel João Pessoa;;;
+Cíntia;adulto;10;10;34;1100,00;F23;Duplo;Hotel Fortaleza;0,00;0,00;J25;Duplo;Hotel João Pessoa;;;
