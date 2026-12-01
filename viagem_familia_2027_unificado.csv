@@ -22,6 +22,7 @@ Francisco Raimundo;adulto;10;10;29;1100,00;F05;Duplo;Hotel Fortaleza;1820,00;182
 Francisco Rosendo;adulto;10;10;41;1100,00;F13;Triplo;Hotel Fortaleza;3000,00;3000,00;J20;Triplo;Hotel João Pessoa;;;Pessoa de referência para o pagamento da hospedagem de Fortaleza.
 Gabriel;crianca;10;10;10;1100,00;F14;Triplo;Hotel Fortaleza;0,00;0,00;J11;Duplo;Hotel João Pessoa;;;
 Hellen;adulto;10;10;55;1100,00;F17;Triplo;Hotel Fortaleza;1000,00;1000,00;J21;Triplo;Hotel João Pessoa;;;
+Filha da Hellen;crianca;10;10;6;1100,00;;;;;;;;;;;Poltrona 6 (era do Theo), comprada pela Hellen para a filha em 01/12/2026. Quarto a definir pelo Janduy.
 Israel;adulto;10;10;50;1100,00;F19;Triplo;Hotel Fortaleza;0,00;0,00;J19;Triplo;Hotel João Pessoa;;;
 Janduy;adulto;10;10;3;1100,00;F11;Duplo;Hotel Fortaleza;1820,00;1820,00;J03;Duplo;Hotel João Pessoa;;;Pessoa de referência para o pagamento da hospedagem de Fortaleza.
 Janival;adulto;10;10;4;1100,00;F19;Triplo;Hotel Fortaleza;3000,00;3000,00;J19;Triplo;Hotel João Pessoa;;;Pessoa de referência para o pagamento da hospedagem de Fortaleza.
@@ -49,7 +50,7 @@ Rosa Maria;adulto;10;10;42;1100,00;F13;Triplo;Hotel Fortaleza;0,00;0,00;J20;Trip
 Suely;adulto;10;10;31;1100,00;F15;Triplo;Hotel Fortaleza;0,00;0,00;J18;Duplo;Hotel João Pessoa;;;
 Thayná;adulto;10;10;35;1100,00;F08;Duplo;Hotel Fortaleza;0,00;0,00;;;;;;Nome ajustado de Tainá para Thayná.
 Thais;adulto;10;10;38;1100,00;F09;Duplo;Hotel Fortaleza;1820,00;1820,00;J16;Duplo;Hotel João Pessoa;;;Pessoa de referência para o pagamento da hospedagem de Fortaleza.
-Theo;crianca;10;10;6;1100,00;F18;Triplo;Hotel Fortaleza;0,00;0,00;J17;Duplo;Hotel João Pessoa;;;
+Theo;crianca_colo;0;10;;0,00;F18;Triplo;Hotel Fortaleza;0,00;0,00;J17;Duplo;Hotel João Pessoa;;;Criança de colo com o Wandem (poltrona 9) desde 01/12/2026. Quartos em revisão pelo Janduy.
 Vera Lúcia;adulto;6;10;;1100,00;F07;Duplo;Hotel Fortaleza;910,00;364,00;J10;Duplo;Hotel João Pessoa;;;
 Walisson;adulto;10;10;37;1100,00;F09;Duplo;Hotel Fortaleza;0,00;0,00;J16;Duplo;Hotel João Pessoa;;;
 Wandem;adulto;10;10;9;1100,00;F18;Triplo;Hotel Fortaleza;2150,00;2150,00;J17;Duplo;Hotel João Pessoa;;;Pessoa de referência para o pagamento da hospedagem de Fortaleza.
