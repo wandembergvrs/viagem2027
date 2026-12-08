@@ -220,7 +220,7 @@ function mostraDia(i){
     `<h2>${x.band} ${x.sem}, ${x.d.slice(8,10)}/12 · ${x.lugar}</h2><div>${x.txt}</div><div class="curioso">💡 <b>Você sabia?</b> ${x.cur}</div>`;
 }
 const idx = Math.max(0, DIAS.findIndex(x=>x.d===hojeBR));
-mostraDia(idx); seguir = true;
+mostraDia(idx); seguir = true; mapa.setView(posicao(Date.now()).p, 6);
 atualiza(); setInterval(atualiza, 60*1000);
 </script>
 </body>
