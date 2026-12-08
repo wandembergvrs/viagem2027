@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onde está o Wandemberg? · Viagem de dezembro</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  :root { --azul:#1565c0; --laranja:#e66e00; --cinza:#5a5a5a; --fundo:#f4f7fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--fundo); color:#222; }
+  header { background:var(--azul); color:#fff; padding:14px 18px; }
+  header h1 { margin:0; font-size:1.7rem; }
+  header p { margin:4px 0 0; font-size:1.05rem; opacity:.9; }
+  #agora { background:#fff; margin:12px; border-radius:16px; padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,.08); font-size:1.25rem; line-height:1.45; }
+  #agora .grande { font-size:1.6rem; font-weight:700; color:var(--azul); }
+  #agora .relogios { display:flex; gap:12px; flex-wrap:wrap; margin-top:10px; font-size:1.05rem; }
+  #agora .relogios span { background:#eef3fb; border-radius:10px; padding:6px 10px; }
+  #mapa { height:58vh; min-height:360px; margin:0 12px; border-radius:16px; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+  #dias { display:flex; gap:8px; overflow-x:auto; padding:12px; scroll-snap-type:x mandatory; }
+  .dia { flex:0 0 auto; scroll-snap-align:start; border:3px solid transparent; background:#fff; border-radius:14px; padding:10px 14px; font-size:1.05rem; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.08); text-align:center; min-width:96px; }
+  .dia b { display:block; font-size:1.6rem; }
+  .dia.hoje { border-color:var(--laranja); }
+  .dia.sel { background:var(--azul); color:#fff; }
+  #detalhe { background:#fff; margin:0 12px 12px; border-radius:16px; padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,.08); font-size:1.15rem; line-height:1.5; }
+  #detalhe h2 { margin:0 0 6px; font-size:1.45rem; color:var(--azul); }
+  .curioso { background:#fff6da; border-left:6px solid #f6b40e; border-radius:10px; padding:10px 12px; margin-top:10px; }
+  .legenda { display:flex; gap:16px; flex-wrap:wrap; padding:0 16px 6px; font-size:1rem; color:#444; }
+  .legenda i { display:inline-block; width:34px; height:0; border-top:6px solid var(--azul); vertical-align:middle; margin-right:6px; }
+  .legenda i.trem { border-top:6px dashed var(--laranja); }
+  .legenda i.aviao { border-top:4px dotted var(--cinza); }
+  .barco { font-size:38px; line-height:38px; text-align:center; filter: drop-shadow(0 2px 2px rgba(0,0,0,.35)); }
+  footer { text-align:center; font-size:.9rem; color:#666; padding:6px 12px 24px; }
+  button.play { font-size:1.05rem; border:0; background:var(--laranja); color:#fff; border-radius:12px; padding:10px 14px; cursor:pointer; margin-top:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🚢 Onde está o Wandemberg?</h1>
+  <p>Viagem de 7 a 17 de dezembro · para a família acompanhar</p>
+</header>
+
+<div id="agora">Carregando…</div>
+<div class="legenda"><span><i></i>Navio</span><span><i class="trem"></i>Trem</span><span><i class="aviao"></i>Avião</span><span>🚢 = onde ele está agora</span></div>
+<div id="mapa"></div>
+<div id="dias"></div>
+<div id="detalhe"></div>
+<footer>Horários previstos; podem mudar um pouco. Mapa © colaboradores do OpenStreetMap. Tempo: Open-Meteo.</footer>
+
+<script>
+// ---------- lugares ----------
+const L_ = {
+  BSB:[-15.87,-47.92], LIS:[38.77,-9.13], BCN:[41.38,2.17], CAD:[36.53,-6.29], GIB:[36.14,-5.35],
+  CAS:[33.60,-7.62], RAB:[34.02,-6.84], AGP:[36.72,-4.42], ALC:[38.34,-0.48], CIV:[42.09,11.79],
+  PIS:[43.72,10.40], FLO:[43.77,11.25], ROM:[41.90,12.50]
+};
+// rota do navio, pontos no mar (do porto ao porto)
+const MAR = {
+  BCN_CAD: [L_.BCN,[40.7,1.6],[39.6,0.6],[38.6,0.5],[37.6,-0.35],[36.6,-2.0],[36.3,-3.5],[36.05,-4.9],[35.95,-5.6],[36.25,-6.4],L_.CAD],
+  CAD_CAS: [L_.CAD,[36.0,-6.7],[35.2,-7.4],[34.2,-7.8],L_.CAS],
+  CAS_AGP: [L_.CAS,[34.4,-7.6],[35.6,-6.3],[35.95,-5.5],[36.3,-4.7],L_.AGP],
+  AGP_ALC: [L_.AGP,[36.55,-3.4],[36.55,-2.1],[37.5,-0.4],[38.25,-0.3],L_.ALC],
+  ALC_CIV: [L_.ALC,[38.6,0.9],[39.3,4.5],[40.2,7.5],[41.28,9.25],[41.5,10.4],L_.CIV],
+};
+const TREM1 = [L_.CIV,[42.6,11.2],L_.PIS,L_.FLO];
+const TREM2 = [L_.FLO,[43.3,11.6],[42.6,12.0],L_.ROM];
+function arco(a,b,curva=0.18,n=40){ // linha curva para os voos
+  const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[0]-a[0], dy=b[1]-a[1];
+  const c=[mx-dy*curva, my+dx*curva]; const p=[];
+  for(let i=0;i<=n;i++){const t=i/n; p.push([(1-t)**2*a[0]+2*(1-t)*t*c[0]+t*t*b[0], (1-t)**2*a[1]+2*(1-t)*t*c[1]+t*t*b[1]]);}
+  return p;
+}
+const V1 = arco(L_.BSB,L_.LIS,-0.15), V2 = arco(L_.LIS,L_.BCN,0.12), V3 = arco(L_.ROM,L_.LIS,0.10), V4 = arco(L_.LIS,L_.BSB,0.15);
+
+// ---------- linha do tempo (UTC) ----------
+// tipo: parado (no lugar) ou trecho (andando pelo caminho)
+const Z = s => new Date(s+"Z").getTime();
+const LINHA = [
+  {ini:"2026-12-07T21:30", fim:"2026-12-08T06:40", tipo:"aviao", cam:V1, txt:"voando de Brasília para Lisboa ✈️"},
+  {ini:"2026-12-08T06:40", fim:"2026-12-08T08:40", tipo:"parado", onde:L_.LIS, txt:"no aeroporto de Lisboa, trocando de avião"},
+  {ini:"2026-12-08T08:40", fim:"2026-12-08T10:45", tipo:"aviao", cam:V2, txt:"voando de Lisboa para Barcelona ✈️"},
+  {ini:"2026-12-08T10:45", fim:"2026-12-08T18:00", tipo:"parado", onde:L_.BCN, txt:"em Barcelona, esperando para entrar no navio"},
+  {ini:"2026-12-08T18:00", fim:"2026-12-10T06:00", tipo:"navio", cam:MAR.BCN_CAD, txt:"no navio, navegando no mar Mediterrâneo 🌊"},
+  {ini:"2026-12-10T06:00", fim:"2026-12-10T16:00", tipo:"parado", onde:L_.CAD, txt:"em Cádiz (Espanha), com passeio a Gibraltar"},
+  {ini:"2026-12-10T16:00", fim:"2026-12-11T05:00", tipo:"navio", cam:MAR.CAD_CAS, txt:"no navio, a caminho da África 🌊"},
+  {ini:"2026-12-11T05:00", fim:"2026-12-11T19:00", tipo:"parado", onde:L_.CAS, txt:"em Casablanca (Marrocos, na África), com passeio a Rabat"},
+  {ini:"2026-12-11T19:00", fim:"2026-12-12T11:00", tipo:"navio", cam:MAR.CAS_AGP, txt:"no navio, voltando para a Espanha 🌊"},
+  {ini:"2026-12-12T11:00", fim:"2026-12-12T19:00", tipo:"parado", onde:L_.AGP, txt:"em Málaga (Espanha)"},
+  {ini:"2026-12-12T19:00", fim:"2026-12-13T11:00", tipo:"navio", cam:MAR.AGP_ALC, txt:"no navio, a caminho de Alicante 🌊"},
+  {ini:"2026-12-13T11:00", fim:"2026-12-13T19:00", tipo:"parado", onde:L_.ALC, txt:"em Alicante (Espanha)"},
+  {ini:"2026-12-13T19:00", fim:"2026-12-15T06:00", tipo:"navio", cam:MAR.ALC_CIV, txt:"no navio, atravessando o mar até a Itália 🌊"},
+  {ini:"2026-12-15T06:00", fim:"2026-12-15T09:00", tipo:"parado", onde:L_.CIV, txt:"saindo do navio em Civitavecchia (perto de Roma)"},
+  {ini:"2026-12-15T09:00", fim:"2026-12-15T16:30", tipo:"trem", cam:TREM1, txt:"de trem pela Itália, passando por Pisa 🚆"},
+  {ini:"2026-12-15T16:30", fim:"2026-12-16T19:33", tipo:"parado", onde:L_.FLO, txt:"em Florença (Itália)"},
+  {ini:"2026-12-16T19:33", fim:"2026-12-16T21:10", tipo:"trem", cam:TREM2, txt:"de trem de Florença para Roma 🚆"},
+  {ini:"2026-12-16T21:10", fim:"2026-12-17T04:55", tipo:"parado", onde:L_.ROM, txt:"em Roma, descansando antes do voo"},
+  {ini:"2026-12-17T04:55", fim:"2026-12-17T08:10", tipo:"aviao", cam:V3, txt:"voando de Roma para Lisboa ✈️"},
+  {ini:"2026-12-17T08:10", fim:"2026-12-17T10:30", tipo:"parado", onde:L_.LIS, txt:"no aeroporto de Lisboa, trocando de avião"},
+  {ini:"2026-12-17T10:30", fim:"2026-12-17T19:45", tipo:"aviao", cam:V4, txt:"voando de volta para Brasília ✈️"},
+];
+LINHA.forEach(x=>{x.a=Z(x.ini); x.b=Z(x.fim);});
+
+function ao_longo(cam, f){ // ponto a uma fração f do caminho
+  const seg=[]; let tot=0;
+  for(let i=1;i<cam.length;i++){const d=Math.hypot(cam[i][0]-cam[i-1][0], cam[i][1]-cam[i-1][1]); seg.push(d); tot+=d;}
+  let alvo=f*tot;
+  for(let i=0;i<seg.length;i++){ if(alvo<=seg[i]){const t=seg[i]?alvo/seg[i]:0; return [cam[i][0]+(cam[i+1][0]-cam[i][0])*t, cam[i][1]+(cam[i+1][1]-cam[i][1])*t];} alvo-=seg[i]; }
+  return cam[cam.length-1];
+}
+function posicao(t){
+  if(t < LINHA[0].a) return {p:L_.BSB, txt:"em Brasília, se preparando para a viagem", antes:true};
+  for(const x of LINHA){ if(t>=x.a && t<x.b){
+    if(x.tipo==="parado") return {p:x.onde, txt:x.txt, tipo:x.tipo};
+    return {p:ao_longo(x.cam,(t-x.a)/(x.b-x.a)), txt:x.txt, tipo:x.tipo};
+  }}
+  return {p:L_.BSB, txt:"de volta em casa, em Brasília! 🏠", depois:true};
+}
+
+// ---------- dias ----------
+const DIAS = [
+  {d:"2026-12-07", sem:"seg", lugar:"Brasília → Lisboa", band:"🇧🇷", c:L_.BSB, z:3,
+   txt:"Saída de Brasília à noite, de avião, para Lisboa (Portugal). A viagem dura cerca de 9 horas, quase sempre sobre o oceano Atlântico.",
+   cur:"Quando aqui é noite, em Portugal já é madrugada: lá o relógio está 3 horas à frente."},
+  {d:"2026-12-08", sem:"ter", lugar:"Barcelona", band:"🇪🇸", c:L_.BCN, z:11,
+   txt:"Chega a Barcelona (Espanha) perto do meio-dia, passeia pelo centro e entra no navio à tarde. O navio sai às 19h de lá (15h em Brasília).",
+   cur:"Em Barcelona tem uma igreja gigante, a Sagrada Família, que começou a ser construída em 1882 e até hoje não ficou pronta!"},
+  {d:"2026-12-09", sem:"qua", lugar:"No mar", band:"🌊", c:[39.0,0.5], z:6,
+   txt:"Dia inteiro navegando pelo mar Mediterrâneo, sem parar em nenhuma cidade. Dia de aproveitar o navio.",
+   cur:"O navio é uma cidade flutuante: tem restaurantes, piscinas, teatro e até lojas."},
+  {d:"2026-12-10", sem:"qui", lugar:"Cádiz e Gibraltar", band:"🇪🇸", c:L_.GIB, z:9, extra:[[L_.GIB,"Gibraltar"]],
+   txt:"O navio para em Cádiz (Espanha). De carro, passeio até Gibraltar, um rochedo enorme na beira do mar, de onde dá para ver a África.",
+   cur:"No rochedo de Gibraltar moram os únicos macacos selvagens da Europa. Eles são bem atrevidos!"},
+  {d:"2026-12-11", sem:"sex", lugar:"Casablanca e Rabat", band:"🇲🇦", c:[33.85,-7.2], z:8, extra:[[L_.RAB,"Rabat"]],
+   txt:"O navio chega à África! Em Casablanca (Marrocos), trem até Rabat, a capital do país, para um passeio a pé. Depois, visita à grande mesquita de Casablanca.",
+   cur:"A torre da mesquita Hassan II, em Casablanca, tem cerca de 210 metros: é uma das mais altas do mundo e fica bem na beira do mar."},
+  {d:"2026-12-12", sem:"sáb", lugar:"Málaga", band:"🇪🇸", c:L_.AGP, z:11,
+   txt:"Parada em Málaga (Espanha), uma cidade com praia, castelo no morro e ruas antigas.",
+   cur:"O pintor Pablo Picasso nasceu em Málaga."},
+  {d:"2026-12-13", sem:"dom", lugar:"Alicante", band:"🇪🇸", c:L_.ALC, z:11,
+   txt:"Parada em Alicante (Espanha), com passeio a pé pelo centro antigo.",
+   cur:"Em cima de um morro, ao lado do mar, fica o Castelo de Santa Bárbara, um dos maiores castelos da Espanha."},
+  {d:"2026-12-14", sem:"seg", lugar:"No mar", band:"🌊", c:[40.0,6.0], z:6,
+   txt:"Mais um dia inteiro navegando, agora entre a Espanha e a Itália, passando perto das ilhas da Córsega e da Sardenha.",
+   cur:"À noite, longe das cidades, dá para ver muito mais estrelas no céu."},
+  {d:"2026-12-15", sem:"ter", lugar:"Itália: Pisa e Florença", band:"🇮🇹", c:[43.0,11.0], z:8, extra:[[L_.PIS,"Pisa"]],
+   txt:"Sai do navio bem cedo em Civitavecchia, perto de Roma, e segue de trem pela Itália até Florença.",
+   cur:"Em Pisa fica a famosa torre torta: ela começou a entortar enquanto ainda estava sendo construída, há mais de 800 anos."},
+  {d:"2026-12-16", sem:"qua", lugar:"Florença → Roma", band:"🇮🇹", c:L_.FLO, z:12,
+   txt:"Dia inteiro em Florença, com passeio a pé. À noite, trem para Roma.",
+   cur:"A cúpula da catedral de Florença foi construída há quase 600 anos e até hoje é a maior cúpula de tijolos do mundo."},
+  {d:"2026-12-17", sem:"qui", lugar:"Volta para casa", band:"🏠", c:[30,-25], z:3,
+   txt:"Voo bem cedo de Roma para Lisboa e, de lá, para Brasília. Chegada prevista no fim da tarde (perto das 16h45 em Brasília).",
+   cur:"Na volta, o relógio \"anda para trás\": ele ganha 4 horas no caminho."},
+];
+
+// ---------- mapa ----------
+const mapa = L.map('mapa', {zoomControl:true}).setView([38.5,1.5],5);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:18, attribution:'© colaboradores do OpenStreetMap'}).addTo(mapa);
+const C = {azul:'#1565c0', laranja:'#e66e00', cinza:'#5a5a5a'};
+Object.values(MAR).forEach(c=>L.polyline(c,{color:C.azul,weight:5}).addTo(mapa));
+[TREM1,TREM2].forEach(c=>L.polyline(c,{color:C.laranja,weight:5,dashArray:'10 8'}).addTo(mapa));
+[V1,V2,V3,V4].forEach(c=>L.polyline(c,{color:C.cinza,weight:3,dashArray:'3 8'}).addTo(mapa));
+const nomes = {BCN:"Barcelona · 8/12",CAD:"Cádiz · 10/12",CAS:"Casablanca · 11/12",AGP:"Málaga · 12/12",ALC:"Alicante · 13/12",
+               CIV:"Civitavecchia · 15/12",PIS:"Pisa · 15/12",FLO:"Florença · 15 e 16/12",ROM:"Roma · 16 e 17/12",LIS:"Lisboa · troca de avião",
+               GIB:"Gibraltar · 10/12",RAB:"Rabat · 11/12",BSB:"Brasília 🏠"};
+for(const [k,n] of Object.entries(nomes)){
+  const cor = ["PIS","FLO"].includes(k)?C.laranja:(["LIS","ROM","BSB"].includes(k)?C.cinza:(["GIB","RAB"].includes(k)?'#c62828':C.azul));
+  L.circleMarker(L_[k],{radius:8,color:'#fff',weight:3,fillColor:cor,fillOpacity:1}).addTo(mapa).bindTooltip(n,{permanent:false,direction:'top'});
+}
+const iconeBarco = t => L.divIcon({className:'', html:`<div class="barco">${t==="aviao"?"✈️":t==="trem"?"🚆":"🚢"}</div>`, iconSize:[40,40], iconAnchor:[20,20]});
+const barco = L.marker(L_.BCN,{icon:iconeBarco("navio"), zIndexOffset:1000}).addTo(mapa);
+
+// ---------- relógios e tempo ----------
+const fmt = (tz) => new Intl.DateTimeFormat('pt-BR',{timeZone:tz,hour:'2-digit',minute:'2-digit',weekday:'short',day:'2-digit',month:'2-digit'}).format(new Date());
+function fusoDe(p){ if(p[1] < -30) return 'America/Sao_Paulo'; if(p[1] < -9.0 && p[0] > 37) return 'Europe/Lisbon'; if(p[0] < 35.8 && p[1] < -5.5) return 'Africa/Casablanca'; return 'Europe/Madrid'; }
+const TEMPO = {0:"☀️ céu limpo",1:"🌤️ quase limpo",2:"⛅ algumas nuvens",3:"☁️ nublado",45:"🌫️ neblina",48:"🌫️ neblina",51:"🌦️ garoa",53:"🌦️ garoa",55:"🌦️ garoa",61:"🌧️ chuva fraca",63:"🌧️ chuva",65:"🌧️ chuva forte",80:"🌦️ pancadas de chuva",81:"🌧️ pancadas de chuva",82:"⛈️ chuva forte",95:"⛈️ trovoada"};
+let ultTempo = 0, tempoTxt = "";
+async function atualizaTempo(p){
+  if(Date.now()-ultTempo < 15*60*1000 && tempoTxt) return;
+  try{
+    const ctl = new AbortController(); setTimeout(()=>ctl.abort(), 8000);
+    const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p[0].toFixed(2)}&longitude=${p[1].toFixed(2)}&current=temperature_2m,weather_code`, {signal:ctl.signal});
+    const j = await r.json(); ultTempo = Date.now();
+    tempoTxt = `${TEMPO[j.current.weather_code] || "🌡️"} · ${Math.round(j.current.temperature_2m)}°C onde ele está`;
+  }catch(e){ tempoTxt = ""; }
+}
+
+let seguir = true;
+function atualiza(){
+  const agora = Date.now(), pos = posicao(agora);
+  barco.setLatLng(pos.p); barco.setIcon(iconeBarco(pos.tipo||"navio"));
+  desenhaAgora(pos);
+  atualizaTempo(pos.p).then(()=>desenhaAgora(pos));
+  if(seguir) mapa.panTo(pos.p,{animate:true});
+}
+function desenhaAgora(pos){
+  const fuso = fusoDe(pos.p);
+  document.getElementById('agora').innerHTML =
+    `<div>Agora o Wandemberg está</div><div class="grande">${pos.txt}</div>
+     <div class="relogios"><span>🇧🇷 Brasília: ${fmt('America/Sao_Paulo')}</span>${fuso!=='America/Sao_Paulo'?`<span>🕒 Onde ele está: ${fmt(fuso)}</span>`:''}${tempoTxt?`<span>${tempoTxt}</span>`:''}</div>
+     <button class="play" onclick="vaiAgora()">📍 Mostrar onde ele está</button>`;
+}
+function vaiAgora(){ seguir = true; mapa.setView(posicao(Date.now()).p, 6); }
+mapa.on('dragstart', ()=>{ seguir=false; });
+
+// ---------- botões dos dias ----------
+const hojeBR = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid'}).format(new Date());
+const caixa = document.getElementById('dias');
+DIAS.forEach((x,i)=>{
+  const b = document.createElement('div'); b.className='dia'+(x.d===hojeBR?' hoje':'');
+  b.innerHTML = `<b>${x.band}</b>${x.sem} ${x.d.slice(8,10)}/12<br><small>${x.lugar}</small>`;
+  b.onclick = ()=>mostraDia(i); caixa.appendChild(b);
+});
+function mostraDia(i){
+  const x = DIAS[i]; seguir = false;
+  document.querySelectorAll('.dia').forEach((e,k)=>e.classList.toggle('sel',k===i));
+  mapa.setView(x.c, x.z, {animate:true});
+  document.getElementById('detalhe').innerHTML =
+    `<h2>${x.band} ${x.sem}, ${x.d.slice(8,10)}/12 · ${x.lugar}</h2><div>${x.txt}</div><div class="curioso">💡 <b>Você sabia?</b> ${x.cur}</div>`;
+}
+const idx = Math.max(0, DIAS.findIndex(x=>x.d===hojeBR));
+mostraDia(idx); seguir = true;
+atualiza(); setInterval(atualiza, 60*1000);
+</script>
+</body>
+</html>
