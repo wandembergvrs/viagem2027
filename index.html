@@ -454,6 +454,19 @@
       .fact:nth-child(n+3){border-top:1px solid var(--border)}
       .cover-credit{bottom:52px}
     }
+    .emb-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
+    .emb-info{background:var(--deep);color:#fff;border-radius:var(--radius);padding:20px 22px}
+    .emb-info .emb-quando{font-family:var(--display);font-size:1.7rem;font-weight:700;line-height:1.1}
+    .emb-info p{margin:10px 0 0;line-height:1.5}
+    .emb-info a{color:#ffd2b0}
+    .emb-botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+    .emb-botoes a{background:#fff;color:var(--deep);text-decoration:none;font-weight:700;border-radius:999px;padding:8px 14px;font-size:.9rem}
+    .emb-mapa{width:100%;height:300px;border:0;border-radius:var(--radius);margin-top:14px;background:#e8e8e8}
+    .emb-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    .emb-videos figure{margin:0}
+    .emb-videos video{width:100%;aspect-ratio:9/16;border-radius:var(--radius);background:#000;display:block}
+    .emb-videos figcaption{font-size:.86rem;color:var(--muted);margin-top:6px}
+    @media (max-width:760px){.emb-grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
@@ -461,6 +474,7 @@
   <div class="topnav-inner">
     <a class="brand" href="#inicio">Do Litoral ao Sertão</a>
     <div class="nav-links">
+      <a href="#embarque">Embarque</a>
       <a href="#roteiro">Roteiro</a>
       <a href="#passeios">Passeios</a>
       <a href="#quartos">Quartos</a>
@@ -499,6 +513,42 @@
     <div class="fact"><div class="fact-value" id="statSeats">0</div><div class="fact-label">poltronas marcadas</div></div>
   </div>
   <div id="alertBox"></div>
+
+  <section class="page-section alt" id="embarque">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow">Embarque · 02/01</p>
+        <h2>Como chegar ao ônibus</h2>
+        <p>O ônibus sai de Sobradinho, do estacionamento entre a rodoviária e o Estádio Augustinho Lima.</p>
+      </div>
+    </div>
+    <div class="emb-grid">
+      <div>
+        <div class="emb-info">
+          <div class="emb-quando">Sábado, 02/01/2027 · 17h</div>
+          <p>Estacionamento entre a Rodoviária de Sobradinho e o Estádio Augustinho Lima (Vila DNOCS, Sobradinho, DF). Chegue com antecedência para guardar as malas e se acomodar.</p>
+          <p>De carro, saindo do centro de Brasília: cerca de 26 km pela EPIA e pela BR-020, uns 30 minutos sem trânsito. De ônibus: desça na Rodoviária de Sobradinho e caminhe cerca de 600 m (uns 8 minutos). De Uber ou 99: use os botões abaixo.</p>
+          <div class="emb-botoes">
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=-15.6504235,-47.7853693" target="_blank" rel="noopener">Google Maps</a>
+            <a href="https://waze.com/ul?ll=-15.6504235,-47.7853693&amp;navigate=yes" target="_blank" rel="noopener">Waze</a>
+            <a href="https://m.uber.com/ul/?action=setPickup&amp;pickup=my_location&amp;dropoff[latitude]=-15.6504235&amp;dropoff[longitude]=-47.7853693&amp;dropoff[nickname]=Embarque%20Sobradinho" target="_blank" rel="noopener">Uber</a>
+          </div>
+        </div>
+        <iframe class="emb-mapa" loading="lazy" title="Mapa do ponto de embarque" src="https://www.openstreetmap.org/export/embed.html?bbox=-47.7925%2C-15.6545%2C-47.7790%2C-15.6470&amp;layer=mapnik&amp;marker=-15.6504235%2C-47.7853693"></iframe>
+        <p class="muted small">Localização enviada pelo Janduy no grupo em 09/12. Mapa: © colaboradores do OpenStreetMap.</p>
+      </div>
+      <div class="emb-videos">
+        <figure>
+          <video controls playsinline preload="none" poster="videos/embarque_1_como_chegar_capa.jpg" src="videos/embarque_1_como_chegar.mp4"></video>
+          <figcaption>Como chegar (de carro, a partir do Plano Piloto)</figcaption>
+        </figure>
+        <figure>
+          <video controls playsinline preload="none" poster="videos/embarque_2_chegando_capa.jpg" src="videos/embarque_2_chegando.mp4"></video>
+          <figcaption>Chegando de ônibus, Uber ou 99</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
 
   <section class="page-section" id="roteiro">
     <div class="section-head">
