@@ -1017,7 +1017,7 @@ function normalizeRecord(row){
   const categoria = normalizeCategory(get(row,"Categoria"));
   let parcelasTotal = parseNumber(get(row,"ParcelasTotalOnibus","ParcelasTotal")) || DEFAULT_BUS_INSTALLMENTS;
   let valorOnibus = parseBRL(get(row,"ValorOnibus","Valor ônibus","ValorPassagem"));
-  if(!valorOnibus && categoria !== "crianca_colo") valorOnibus = DEFAULT_BUS_VALUE;
+  if(!valorOnibus && categoria !== "crianca_colo" && !String(get(row,"ValorOnibus","Valor ônibus","ValorPassagem") || "").trim()) valorOnibus = DEFAULT_BUS_VALUE;
   if(categoria === "crianca_colo") valorOnibus = 0;
   return {
     nome: get(row,"Nome"),
